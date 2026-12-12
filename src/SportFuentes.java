@@ -54,6 +54,7 @@ public class SportFuentes extends JFrame {
         botones.add(eliminar);
         alta.addActionListener(e -> altaSocio());
         modificar.addActionListener(e -> modificarSocio());
+        eliminar.addActionListener(e -> eliminarSocio());
         tabla.getSelectionModel().addListSelectionListener(e -> cargarSeleccion());
         panel.add(formulario, BorderLayout.NORTH); 
         panel.add(new JScrollPane(tabla), BorderLayout.CENTER); 
@@ -69,6 +70,7 @@ public class SportFuentes extends JFrame {
         String[] socio = {txtNombre.getText(), txtApellidos.getText(), txtTelefono.getText(), txtEdad.getText(), cbCuota.getSelectedItem().toString()};
         socios.add(socio); 
         modelo.addRow(socio); 
+        limpiar();
     }
 
     private void cargarSeleccion() {
@@ -88,6 +90,23 @@ public class SportFuentes extends JFrame {
         modelo.removeRow(fila); 
         modelo.insertRow(fila, s);
     }
+    private void eliminarSocio() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) { 
+        	JOptionPane.showMessageDialog(this, "Selecciona un socio."); 
+        	return; 
+        }
+        socios.remove(fila); 
+        modelo.removeRow(fila); 
+        limpiar();
+    }
+    private void limpiar() { 
+    	txtNombre.setText(""); 
+    	txtApellidos.setText(""); 
+    	txtTelefono.setText(""); 
+    	txtEdad.setText(""); 
+    }
+
 
     public static void main(String[] args) {
     	SportFuentes ventana = new SportFuentes(); 
