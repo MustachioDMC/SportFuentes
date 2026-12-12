@@ -1,16 +1,22 @@
 import java.awt.*;
+import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class SportFuentes extends JFrame {
-    private JTextField txtNombre, txtApellidos, txtTelefono, txtEdad;
+    private ArrayList<String[]> socios = new ArrayList<String[]>();
+    private JTextField txtNombre;
+    private JTextField txtApellidos;
+    private JTextField txtTelefono;
+    private JTextField txtEdad;
     private JComboBox<String> cbCuota;
     private DefaultTableModel modelo;
+    private JTable tabla;
 
     public SportFuentes() {
-        setTitle("SportFuentes");
+        setTitle("SportFuentes"); 
         setSize(850, 550);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); 
         setLocationRelativeTo(null);
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Socios", crearPanelSocios());
@@ -23,25 +29,68 @@ public class SportFuentes extends JFrame {
     private JPanel crearPanelSocios() {
         JPanel panel = new JPanel(new BorderLayout());
         JPanel formulario = new JPanel(new GridLayout(5, 2));
-        txtNombre = new JTextField();
+        txtNombre = new JTextField(); 
         txtApellidos = new JTextField();
-        txtTelefono = new JTextField();
+        txtTelefono = new JTextField(); 
         txtEdad = new JTextField();
         cbCuota = new JComboBox<String>(new String[]{"Básica", "Completa", "Estudiante"});
-        formulario.add(new JLabel("Nombre:")); formulario.add(txtNombre);
-        formulario.add(new JLabel("Apellidos:")); formulario.add(txtApellidos);
-        formulario.add(new JLabel("Teléfono:")); formulario.add(txtTelefono);
-        formulario.add(new JLabel("Edad:")); formulario.add(txtEdad);
-        formulario.add(new JLabel("Cuota:")); formulario.add(cbCuota);
+        formulario.add(new JLabel("Nombre:")); 
+        formulario.add(txtNombre);
+        formulario.add(new JLabel("Apellidos:")); 
+        formulario.add(txtApellidos);
+        formulario.add(new JLabel("Teléfono:")); 
+        formulario.add(txtTelefono);
+        formulario.add(new JLabel("Edad:")); 
+        formulario.add(txtEdad);
+        formulario.add(new JLabel("Cuota:")); 
+        formulario.add(cbCuota);
         modelo = new DefaultTableModel(new Object[]{"Nombre", "Apellidos", "Teléfono", "Edad", "Cuota"}, 0);
-        panel.add(formulario, BorderLayout.NORTH);
-        panel.add(new JScrollPane(new JTable(modelo)), BorderLayout.CENTER);
-        panel.add(new JButton("Dar de alta"), BorderLayout.SOUTH);
+        tabla = new JTable(modelo);
+        JPanel botones = new JPanel();
+        JButton alta = new JButton("Dar de alta"); 
+        JButton modificar = new JButton("Modificar");
+        JButton eliminar = new JButton("Eliminar");
+        botones.add(alta); botones.add(modificar); 
+        botones.add(eliminar);
+        alta.addActionListener(e -> altaSocio());
+        modificar.addActionListener(e -> modificarSocio());
+        tabla.getSelectionModel().addListSelectionListener(e -> cargarSeleccion());
+        panel.add(formulario, BorderLayout.NORTH); 
+        panel.add(new JScrollPane(tabla), BorderLayout.CENTER); 
+        panel.add(botones, BorderLayout.SOUTH);
         return panel;
     }
 
+    private void altaSocio() {
+        if (txtNombre.getText().trim().isEmpty() || txtApellidos.getText().trim().isEmpty() || txtTelefono.getText().trim().isEmpty() || txtEdad.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Rellena todos los campos."); 
+            return;
+        }
+        String[] socio = {txtNombre.getText(), txtApellidos.getText(), txtTelefono.getText(), txtEdad.getText(), cbCuota.getSelectedItem().toString()};
+        socios.add(socio); 
+        modelo.addRow(socio); 
+    }
+
+    private void cargarSeleccion() {
+        int fila = tabla.getSelectedRow();
+        if (fila >= 0) { 
+        	String[] s = socios.get(fila); txtNombre.setText(s[0]); txtApellidos.setText(s[1]); txtTelefono.setText(s[2]); txtEdad.setText(s[3]); cbCuota.setSelectedItem(s[4]); 
+        }
+    }
+    private void modificarSocio() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) { 
+        	JOptionPane.showMessageDialog(this, "Selecciona un socio."); 
+        	return; 
+        	}
+        String[] s = {txtNombre.getText(), txtApellidos.getText(), txtTelefono.getText(), txtEdad.getText(), cbCuota.getSelectedItem().toString()};
+        socios.set(fila, s); 
+        modelo.removeRow(fila); 
+        modelo.insertRow(fila, s);
+    }
+
     public static void main(String[] args) {
-        SportFuentes ventana = new SportFuentes();
-        ventana.setVisible(true);
+    	SportFuentes ventana = new SportFuentes(); 
+    	ventana.setVisible(true); 
     }
 }
