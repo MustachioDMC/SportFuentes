@@ -13,6 +13,7 @@ public class SportFuentes extends JFrame {
     private JComboBox<String> cbCuota, cbSocio, cbActividad, cbDia;
     private DefaultTableModel modelo;
     private JTable tabla;
+    private JPanel grafica;
 
     public SportFuentes() {
         setTitle("SportFuentes"); 
@@ -22,7 +23,7 @@ public class SportFuentes extends JFrame {
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Socios", crearPanelSocios());
         pestanas.addTab("Reservas", crearPanelReservas());
-        pestanas.addTab("Gráficas", new JPanel());
+        pestanas.addTab("Gráficas", crearGrafica());
         pestanas.addTab("Ocupación", new JPanel());
         add(pestanas);
     }
@@ -80,6 +81,29 @@ public class SportFuentes extends JFrame {
         p.add(reservar);
         reservar.addActionListener(e -> hacerReserva());
         return p;
+    }
+    
+    private JPanel crearGrafica() {
+        grafica = new JPanel() {
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                int y = 50;
+                for (String actividad : new String[]{"Yoga", "Spinning", "Pilates", "CrossFit"}) {
+                    int total = 0;
+                    for (String r : reservas) {
+                        if (r.startsWith(actividad + " -")) {
+                            total++;
+                        }
+                    }
+                    g.setColor(Color.BLUE);
+                    g.fillRect(130, y - 15, total * 30, 20);
+                    g.setColor(Color.BLACK);
+                    g.drawString(actividad + " (" + total + ")", 20, y);
+                    y += 55;
+                }
+            }
+        };
+        return grafica;
     }
 
     private void altaSocio() {
