@@ -5,11 +5,12 @@ import javax.swing.table.DefaultTableModel;
 
 public class SportFuentes extends JFrame {
     private ArrayList<String[]> socios = new ArrayList<String[]>();
+    private ArrayList<String> reservas = new ArrayList<String>();
     private JTextField txtNombre;
     private JTextField txtApellidos;
     private JTextField txtTelefono;
     private JTextField txtEdad;
-    private JComboBox<String> cbCuota;
+    private JComboBox<String> cbCuota, cbSocio, cbActividad, cbDia;
     private DefaultTableModel modelo;
     private JTable tabla;
 
@@ -20,7 +21,7 @@ public class SportFuentes extends JFrame {
         setLocationRelativeTo(null);
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Socios", crearPanelSocios());
-        pestanas.addTab("Reservas", new JPanel());
+        pestanas.addTab("Reservas", crearPanelReservas());
         pestanas.addTab("Gráficas", new JPanel());
         pestanas.addTab("Ocupación", new JPanel());
         add(pestanas);
@@ -50,7 +51,8 @@ public class SportFuentes extends JFrame {
         JButton alta = new JButton("Dar de alta"); 
         JButton modificar = new JButton("Modificar");
         JButton eliminar = new JButton("Eliminar");
-        botones.add(alta); botones.add(modificar); 
+        botones.add(alta); 
+        botones.add(modificar); 
         botones.add(eliminar);
         alta.addActionListener(e -> altaSocio());
         modificar.addActionListener(e -> modificarSocio());
@@ -61,6 +63,24 @@ public class SportFuentes extends JFrame {
         panel.add(botones, BorderLayout.SOUTH);
         return panel;
     }
+    
+    private JPanel crearPanelReservas() {
+        JPanel p = new JPanel(new GridLayout(4, 2, 10, 10));
+        cbSocio = new JComboBox<String>();
+        cbActividad = new JComboBox<String>(new String[]{"Yoga", "Spinning", "Pilates", "CrossFit"});
+        cbDia = new JComboBox<String>(new String[]{"Lunes", "Martes", "Miércoles", "Jueves","Viernes", "Sábado", "Domingo"});
+        p.add(new JLabel("Socio:"));
+        p.add(cbSocio);
+        p.add(new JLabel("Actividad:"));
+        p.add(cbActividad);
+        p.add(new JLabel("Día:"));
+        p.add(cbDia);
+        JButton reservar = new JButton("Reservar");
+        p.add(new JLabel(""));
+        p.add(reservar);
+        reservar.addActionListener(e -> hacerReserva());
+        return p;
+    }
 
     private void altaSocio() {
         if (txtNombre.getText().trim().isEmpty() || txtApellidos.getText().trim().isEmpty() || txtTelefono.getText().trim().isEmpty() || txtEdad.getText().trim().isEmpty()) {
@@ -70,6 +90,7 @@ public class SportFuentes extends JFrame {
         String[] socio = {txtNombre.getText(), txtApellidos.getText(), txtTelefono.getText(), txtEdad.getText(), cbCuota.getSelectedItem().toString()};
         socios.add(socio); 
         modelo.addRow(socio); 
+        cbSocio.addItem(socio[0] + " " + socio[1]);
         limpiar();
     }
 
@@ -79,6 +100,7 @@ public class SportFuentes extends JFrame {
         	String[] s = socios.get(fila); txtNombre.setText(s[0]); txtApellidos.setText(s[1]); txtTelefono.setText(s[2]); txtEdad.setText(s[3]); cbCuota.setSelectedItem(s[4]); 
         }
     }
+    
     private void modificarSocio() {
         int fila = tabla.getSelectedRow();
         if (fila < 0) { 
@@ -90,16 +112,29 @@ public class SportFuentes extends JFrame {
         modelo.removeRow(fila); 
         modelo.insertRow(fila, s);
     }
+    
     private void eliminarSocio() {
         int fila = tabla.getSelectedRow();
         if (fila < 0) { 
         	JOptionPane.showMessageDialog(this, "Selecciona un socio."); 
         	return; 
         }
-        socios.remove(fila); 
-        modelo.removeRow(fila); 
+        socios.remove(fila);
+        modelo.removeRow(fila);
+        cbSocio.removeItemAt(fila);
         limpiar();
     }
+    
+    private void hacerReserva() {
+        if (cbSocio.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Registra primero un socio.");
+            return;
+        }
+        String res = cbActividad.getSelectedItem() + " - " + cbDia.getSelectedItem();
+        reservas.add(res);
+        JOptionPane.showMessageDialog(this, "Reserva realizada.");
+    }
+    
     private void limpiar() { 
     	txtNombre.setText(""); 
     	txtApellidos.setText(""); 
