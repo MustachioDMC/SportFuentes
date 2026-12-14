@@ -16,18 +16,27 @@ public class SportFuentes extends JFrame {
     private DefaultTableModel modelo;
     private JTable tabla;
     private JPanel grafica;
+    private JComboBox<Actividad> cbActividadOcupacion;
+    private BarraOcupacion barraOcupacion;
 
     public SportFuentes() {
         setTitle("SportFuentes");
-        setSize(850, 550);
+        setSize(1050, 750);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         cargarActividades();
+        JMenuBar barraMenu = new JMenuBar();
+        JMenu menu = new JMenu("Opciones");
+        JMenuItem salir = new JMenuItem("Salir");
+        salir.addActionListener(e -> System.exit(0));
+        menu.add(salir);
+        barraMenu.add(menu);
+        setJMenuBar(barraMenu);
         JTabbedPane pestanas = new JTabbedPane();
         pestanas.addTab("Socios", crearSocios());
         pestanas.addTab("Reservas", crearReservas());
         pestanas.addTab("Gráficas", crearGrafica());
-        pestanas.addTab("Ocupación", new JPanel());
+        pestanas.addTab("Ocupación", crearOcupacion());
         add(pestanas);
         actualizarCombos();
     }
@@ -207,7 +216,7 @@ public class SportFuentes extends JFrame {
 
         actualizarTablaSocios();
         actualizarCombos();
-        grafica.repaint();
+        actualizarPantallas();
         limpiar();
     }
 
@@ -282,6 +291,7 @@ public class SportFuentes extends JFrame {
         
         reservas.add(reserva);
         JOptionPane.showMessageDialog(this, "Reserva realizada correctamente.");
+        actualizarPantallas();
     }
 
     private int contarReservas(Actividad actividad) {
@@ -303,6 +313,25 @@ public class SportFuentes extends JFrame {
         cbActividad.removeAllItems();
         for (Actividad actividad : actividades) {
             cbActividad.addItem(actividad);
+        }
+        if (cbActividadOcupacion != null) {
+
+            cbActividadOcupacion.removeAllItems();
+
+            for (Actividad actividad : actividades) {
+                cbActividadOcupacion.addItem(actividad);
+            }
+        }
+    }
+    
+    private void actualizarPantallas() {
+
+        if (grafica != null) {
+            grafica.repaint();
+        }
+
+        if (barraOcupacion != null) {
+            barraOcupacion.iniciarAnimacion();
         }
     }
     
@@ -328,6 +357,104 @@ public class SportFuentes extends JFrame {
         };
 
         return grafica;
+    }
+    
+    private JPanel crearOcupacion() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        JPanel arriba = new JPanel();
+        cbActividadOcupacion = new JComboBox<Actividad>();
+        arriba.add(new JLabel("Actividad:"));
+        arriba.add(cbActividadOcupacion);
+        barraOcupacion = new BarraOcupacion();
+        panel.add(arriba, BorderLayout.NORTH);
+        panel.add(barraOcupacion, BorderLayout.CENTER);
+        cbActividadOcupacion.addActionListener(e -> {
+            barraOcupacion.iniciarAnimacion();
+        });
+
+        return panel;
+    }
+    
+    private class BarraOcupacion extends JPanel {
+        private int porcentaje = 0;
+        private int porcentajeObjetivo = 0;
+        private Timer timer;
+
+        public BarraOcupacion() {
+            setBackground(Color.WHITE);
+        }
+
+        public void iniciarAnimacion() {
+            if (timer != null) {
+                timer.stop();
+            }
+
+            Actividad actividad = (Actividad) cbActividadOcupacion.getSelectedItem();
+
+            if (actividad == null) {
+                porcentajeObjetivo = 0;
+
+            } else {
+                porcentajeObjetivo = contarReservas(actividad) * 100 / actividad.aforo;
+            }
+
+            timer = new Timer(20, e -> {
+
+                if (porcentaje < porcentajeObjetivo) {
+                    porcentaje++;
+                } else if (porcentaje > porcentajeObjetivo) {
+                    porcentaje--;
+                } else {
+                    timer.stop();
+                }
+
+                repaint();
+            });
+
+            timer.start();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g;
+
+            int alto = 300;
+            int ancho = 100;
+
+            int x = (getWidth() - ancho) / 2;
+            int y = 60;
+
+            g2.setColor(Color.LIGHT_GRAY);
+            g2.drawRect(x, y, ancho, alto);
+
+            int altoRelleno = alto * porcentaje / 100;
+
+            if (porcentaje < 40) {
+                g2.setColor(Color.GREEN);
+
+            } else if (porcentaje < 75) {
+                g2.setColor(Color.ORANGE);
+
+            } else {
+                g2.setColor(Color.RED);
+            }
+
+            g2.fillRect(
+                    x + 1,
+                    y + alto - altoRelleno,
+                    ancho - 1,
+                    altoRelleno
+            );
+
+            g2.setColor(Color.BLACK);
+            g2.drawString(
+                    "Ocupación: " + porcentaje + "%",
+                    x - 25,
+                    y + alto + 30
+            );
+        }
     }
 
     private class Socio {
